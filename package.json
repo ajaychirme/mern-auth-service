@@ -24,6 +24,12 @@
     "typescript-eslint": "^8.73.0"
   },
   "lint-staged": {
-    "*.ts": ["npm run format:fix", "npm run format:check"]
+    "*.ts": [
+      "npm run format:fix",
+      "npm run format:check"
+    ]
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }

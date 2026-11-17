@@ -1,1 +1,3 @@
-console.log("Welcome to full stack engg course.");
+import { Config } from './config'
+
+console.log(Config.PORT)
