@@ -8,7 +8,9 @@
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "skipLibCheck": true,
-        "types": ["node", "jest"]
+        "types": ["node", "jest"],
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true
     },
     "include": ["src/**/*.ts"],
     "exclude": ["node_modules", "dist"]

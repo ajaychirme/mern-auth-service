@@ -1,7 +1,10 @@
+// file will run bcause we need this for typeorm of db s, check 6.3
+import 'reflect-metadata'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import createHttpError, { HttpError } from 'http-errors'
 import express, { NextFunction, Request, Response } from 'express'
 import logger from './config/logger'
+import authRouter from './routes/auth'
 
 const app = express()
 
@@ -11,6 +14,8 @@ app.get('/', (req: Request, res: Response) => {
     // throw err
     res.send('Welcome to auth service')
 })
+
+app.use('/auth', authRouter)
 
 // Keep GLOBAL ERROR HANDLER AT THE LAST of all routes so it wil applicable to all
 
