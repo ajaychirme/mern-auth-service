@@ -4,7 +4,7 @@
     "description": "the user management service",
     "main": "src/server.ts",
     "scripts": {
-        "dev": "cross-env NODE_ENV=dev npx concurrently -n SERVER,TEST -c cyan,yellow \"nodemon --legacy-watch --watch src --ext ts --exec ts-node src/server.ts\" \"jest --watchAll\"",
+        "dev": "cross-env NODE_ENV=test npx concurrently -n SERVER,TEST -c cyan,yellow \"nodemon --legacy-watch --watch src --ext ts --exec ts-node src/server.ts\" \"jest --watchAll\"",
         "format:fix": "prettier . --write",
         "format:check": "prettier . --check",
         "lint:check": "eslint .",
@@ -19,7 +19,7 @@
     "license": "ISC",
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@types/express": "github:types/express",
+        "@types/express": "^5.0.6",
         "@types/http-errors": "^2.0.5",
         "@types/jest": "^30.0.0",
         "@types/node": "^26.6.6",

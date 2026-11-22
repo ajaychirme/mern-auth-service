@@ -7,7 +7,7 @@ import logger from './config/logger'
 import authRouter from './routes/auth'
 
 const app = express()
-
+app.use(express.json())
 app.get('/', (req: Request, res: Response) => {
     // const err = createHttpError(401, "You cannot access this route")
     //  for async, we need to use next(err) instead throw, anything passes in next() will considered as error

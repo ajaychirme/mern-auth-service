@@ -1,7 +1,26 @@
+import { AppDataSource } from './../../src/config/data-source'
 import request from 'supertest'
 import app from '../../src/app'
+import { DataSource } from 'typeorm'
+import { User } from '../../src/entities/User'
+import { trucateTables } from '../utils'
 
 describe('POST /auth/register', () => {
+    let connection: DataSource
+    beforeAll(async () => {
+        connection = await AppDataSource.initialize()
+    })
+    // We need to remove trucate to avoid duplicate data of another test
+    beforeEach(async () => {
+        // Database truncate
+        await trucateTables(connection)
+    })
+    // Once all test done, we need to close DB connection
+    afterAll(async () => {
+        if (connection?.isInitialized) {
+            await connection.destroy()
+        }
+    })
     // dvide groups for happy path OR sad paths of development
 
     // happy path = given all payload fields
@@ -64,8 +83,15 @@ describe('POST /auth/register', () => {
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData)
-
+            //6.4
             // 3rd  ASEERT => Expectation
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(1)
+            expect(users[0].firstName).toBe(userData.firstName)
+            expect(users[0].lastName).toBe(userData.lastName)
+            expect(users[0].email).toBe(userData.email)
+            // expect(users[0].firstName).toBe(userData.firstName)
         })
     })
     // Sad path = Some fields are missing
