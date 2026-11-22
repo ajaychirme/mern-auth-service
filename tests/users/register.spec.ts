@@ -136,6 +136,52 @@ describe('POST /auth/register', () => {
             expect(users[0]).toHaveProperty('role')
             expect(users[0].role).toBe(Roles.CUSTOMER)
         })
+
+        //8 => password hashing => 6.8
+
+        it('should store hashed password in database', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'secret',
+            }
+            // Act
+            await request(app).post('/auth/register').send(userData)
+
+            // Assert
+            const repository = connection.getRepository(User)
+            const users = await repository.find()
+            expect(users[0].password).not.toBe(userData.password)
+            //hashed password has length 60 so can check on that, plz read documentation for details
+            expect(users[0].password).toHaveLength(60)
+            expect(users[0].password).toMatch(/^\$2[a|b]\$\d+\$/)
+        })
+
+        // 6.9 Unique email test case
+
+        it('should return 400 status code if email is already exists', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'password',
+            }
+            const userRepository = connection.getRepository(User)
+            await userRepository.save({ ...userData, role: Roles.CUSTOMER })
+
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            const users = await userRepository.find()
+            // Assert
+            expect(response.statusCode).toBe(400)
+            expect(users).toHaveLength(1)
+        })
     })
     // Sad path = Some fields are missing
 })

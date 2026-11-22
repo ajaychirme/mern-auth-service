@@ -11,7 +11,7 @@ export class User {
     @Column({ type: 'varchar', nullable: true })
     lastName: string | null
 
-    @Column({ type: 'varchar', nullable: true })
+    @Column({ unique: true, type: 'varchar', nullable: true })
     email: string | null
 
     @Column({ type: 'varchar', nullable: true })
