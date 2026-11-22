@@ -16,4 +16,7 @@ export class User {
 
     @Column({ type: 'varchar', nullable: true })
     password: string | null
+
+    @Column({ type: 'varchar', nullable: true })
+    role: string | null
 }

@@ -12,8 +12,8 @@ export const AppDataSource = new DataSource({
     username: Config.DB_USERNAME,
     password: Config.DB_PASSWORD,
     database: Config.DB_NAME,
-    // This is ok for dev, test but make false for production, this will sync without migration.
-    synchronize: Config.NODE_ENV === 'dev' || Config.NODE_ENV === 'test',
+    // This is ok for dev, test but make false for production, this will sync without migration. Always keep false
+    synchronize: false,
     // Logging for debug purpose
     logging: false,
     // Entities means documents/tables made in database

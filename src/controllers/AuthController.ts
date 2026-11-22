@@ -3,6 +3,7 @@ import { Response, NextFunction } from 'express'
 
 import { RegisterUserRequest } from '../types'
 import { Logger } from 'winston'
+import { Roles } from '../constants'
 
 export class AuthController {
     userService: UserService
@@ -32,6 +33,7 @@ export class AuthController {
                 lastName,
                 email,
                 password,
+                role: Roles.CUSTOMER,
             })
             this.logger.info('User has been registered', { id: user.id })
             res.status(201).json({

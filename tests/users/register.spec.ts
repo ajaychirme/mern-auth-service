@@ -3,7 +3,7 @@ import request from 'supertest'
 import app from '../../src/app'
 import { DataSource } from 'typeorm'
 import { User } from '../../src/entities/User'
-import { trucateTables } from '../utils'
+import { Roles } from '../../src/constants'
 
 describe('POST /auth/register', () => {
     let connection: DataSource
@@ -12,8 +12,8 @@ describe('POST /auth/register', () => {
     })
     // We need to remove trucate to avoid duplicate data of another test
     beforeEach(async () => {
-        // Database truncate
-        await trucateTables(connection)
+        await connection.dropDatabase()
+        await connection.synchronize()
     })
     // Once all test done, we need to close DB connection
     afterAll(async () => {
@@ -115,6 +115,26 @@ describe('POST /auth/register', () => {
             expect((response.body as Record<string, string>).id).toBe(
                 users[0].id,
             )
+        })
+
+        //6.7 => Assigning role
+
+        it('should assign a customer role', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'password',
+            }
+            // Act
+            await request(app).post('/auth/register').send(userData)
+
+            // Assert
+            const repository = connection.getRepository(User)
+            const users = await repository.find()
+            expect(users[0]).toHaveProperty('role')
+            expect(users[0].role).toBe(Roles.CUSTOMER)
         })
     })
     // Sad path = Some fields are missing
