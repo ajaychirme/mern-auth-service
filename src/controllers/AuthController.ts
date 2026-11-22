@@ -4,6 +4,7 @@ import { Response, NextFunction } from 'express'
 import { RegisterUserRequest } from '../types'
 import { Logger } from 'winston'
 import { Roles } from '../constants'
+import { validationResult } from 'express-validator'
 
 export class AuthController {
     userService: UserService
@@ -19,7 +20,13 @@ export class AuthController {
         res: Response,
         next: NextFunction,
     ) {
+        const result = validationResult(req)
+        if (!result.isEmpty()) {
+            res.status(400).json({ errors: result.array() })
+        }
+
         const { firstName, lastName, email, password } = req.body
+
         // Avoid logging sensitive information
         this.logger.debug('New request to register a user', {
             firstName,

@@ -183,5 +183,28 @@ describe('POST /auth/register', () => {
             expect(users).toHaveLength(1)
         })
     })
-    // Sad path = Some fields are missing
+    // Sad path = Some fields are missing =============================
+
+    describe('Fields are missing', () => {
+        it('Should return 400 status code email field is missing', async () => {
+            const userData = {
+                firstName: 'Ajay',
+                lastName: 'C',
+                email: '',
+                password: 'secret',
+            }
+            // Act
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            // we dont want any record with no email, so need count 0
+            expect(users).toHaveLength(0)
+        })
+    })
 })
