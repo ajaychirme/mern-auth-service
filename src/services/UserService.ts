@@ -11,6 +11,7 @@ export class UserService {
         const user = await this.userRepository.findOne({
             where: { email: email },
         })
+
         if (user) {
             const error = createHttpError(400, 'Email is already exists!')
             throw error

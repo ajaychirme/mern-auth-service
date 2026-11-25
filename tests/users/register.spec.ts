@@ -4,6 +4,7 @@ import app from '../../src/app'
 import { DataSource } from 'typeorm'
 import { User } from '../../src/entities/User'
 import { Roles } from '../../src/constants'
+import { isJwt } from '../utils'
 
 describe('POST /auth/register', () => {
     let connection: DataSource
@@ -33,7 +34,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Ajay',
                 lastName: 'C',
                 email: 'ajay@mern.space',
-                password: 'secret',
+                password: 'password',
             }
 
             // 2nd ACT => we need to call endpoint, so use SUPERTEST library
@@ -53,7 +54,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Ajay',
                 lastName: 'C',
                 email: 'ajay@mern.space',
-                password: 'secret',
+                password: 'password',
             }
 
             // 2nd ACT => we need to call endpoint, so use SUPERTEST library
@@ -75,7 +76,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Ajay',
                 lastName: 'C',
                 email: 'ajay@mern.space',
-                password: 'secret',
+                password: 'password',
             }
 
             // 2nd ACT => we need to call endpoint, so use SUPERTEST library
@@ -145,7 +146,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Rakesh',
                 lastName: 'K',
                 email: 'rakesh@mern.space',
-                password: 'secret',
+                password: 'password',
             }
             // Act
             await request(app).post('/auth/register').send(userData)
@@ -182,6 +183,45 @@ describe('POST /auth/register', () => {
             expect(response.statusCode).toBe(400)
             expect(users).toHaveLength(1)
         })
+
+        it('should return the access token and refresh token inside a cookie', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'password',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+            interface Headers {
+                ['set-cookie']: string[]
+            }
+            // Assert
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            let accessToken = null
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            let refreshToken = null
+            const cookies =
+                (response.headers as unknown as Headers)['set-cookie'] || []
+            cookies.forEach((cookie) => {
+                if (cookie.startsWith('accessToken=')) {
+                    accessToken = cookie.split(';')[0].split('=')[1]
+                }
+
+                if (cookie.startsWith('refreshToken=')) {
+                    refreshToken = cookie.split(';')[0].split('=')[1]
+                }
+            })
+            console.log(accessToken)
+            expect(accessToken).not.toBeNull()
+            expect(refreshToken).not.toBeNull()
+
+            expect(isJwt(accessToken)).toBeTruthy()
+            expect(isJwt(refreshToken)).toBeTruthy()
+        })
     })
     // Sad path = Some fields are missing =============================
 
@@ -191,7 +231,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Ajay',
                 lastName: 'C',
                 email: '',
-                password: 'secret',
+                password: 'password',
             }
             // Act
 
@@ -206,9 +246,69 @@ describe('POST /auth/register', () => {
             // we dont want any record with no email, so need count 0
             expect(users).toHaveLength(0)
         })
+
+        it('should return 400 status code if firstName is missing', async () => {
+            // Arrange
+            const userData = {
+                firstName: '',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'password',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+
+        it('should return 400 status code if lastName is missing', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: '',
+                email: 'rakesh@mern.space',
+                password: 'password',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+
+        it('should return 400 status code if password is missing', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: '',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
     })
 
-    // 6.12 => Sanitizig a request
+    // 6.12 => Sanitizing a request
 
     describe('Fields are not in proper format', () => {
         it('should trim the email field', async () => {
@@ -216,25 +316,77 @@ describe('POST /auth/register', () => {
             const userData = {
                 firstName: 'Rakesh',
                 lastName: 'K',
-                email: '   rakesh@mern.space  ',
+                email: ' rakesh@mern.space ',
                 password: 'password',
             }
+            // Act
+            await request(app).post('/auth/register').send(userData)
 
+            // Assert
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            const user = users[0]
+            expect(user.email).toBe('rakesh@mern.space')
+        })
+
+        it('should return 400 status code if email is not a valid email', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh_mern.space', // Invalid email
+                password: 'password',
+            }
             // Act
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData)
 
             // Assert
-            expect(response.statusCode).toBe(201)
-
+            expect(response.statusCode).toBe(400)
             const userRepository = connection.getRepository(User)
-            const user = await userRepository.findOneBy({
-                email: 'rakesh@mern.space',
-            })
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
 
-            expect(user).not.toBeNull()
-            expect(user?.email).toBe('rakesh@mern.space')
+        it('should return 400 status code if password length is less than 8 chars', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: 'rakesh@mern.space',
+                password: 'pass', // less than 8 chars
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+
+        it('shoud return an array of error messages if email is missing', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Rakesh',
+                lastName: 'K',
+                email: '',
+                password: 'password', // less than 8 chars
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            // Assert
+            expect(response.body).toHaveProperty('errors')
+            expect(
+                (response.body as Record<string, string>).errors.length,
+            ).toBeGreaterThan(0)
         })
     })
 })
